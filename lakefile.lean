@@ -10,3 +10,6 @@ require mathlib from git
 @[default_target]
 lean_lib «TetherMayForm» where
   roots := #[`TetherMayForm]
+
+lean_lib «MayForm31» where
+  roots := #[`MayForm31.Statement, `MayForm31.Proofs]
