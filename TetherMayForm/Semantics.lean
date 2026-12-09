@@ -306,7 +306,7 @@ Reading of the paper's terms (fixed here, once):
   `e^{i(x+y)}`, `z`-component coefficient the value at mode `(0,1,0)+(1,0,0)`, index `2`.
 * "Real fields": `â_{-k} = conj(â_k)`; "`κ, w` real" means `κ w : ℝ` cast to `ℂ`.
 * `𝕋³` fields are `1`-periodic fields on `ℝ³` (`EuclideanSpace ℝ (Fin 3)`); "`C^∞` jointly in
-  `(t,x)` on `[0,T) × ℝ³`" is `ContDiffOn ℝ ∞` (smoothness exponent `∞`, i.e. `C^∞`, not analytic)
+  `(t,x)` on `[0,T) × ℝ³`" is `ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞)` (exponent `∞`, i.e. `C^∞`, not analytic `ω`)
   on `Set.Ico 0 T ×ˢ univ`; `∂ₜ` is `deriv` in `t`; the identities hold for every `x`.
 * In the Corollary, `P`, `curl⁻¹` are arbitrary maps on vector fields and `𝒜` an arbitrary class.
 * In thm:L2, thm:H1, the comparison bound and the global theorem, "continuous on `[0,T]` with right
@@ -323,7 +323,7 @@ regularity or Millennium claim is made; the Frohmanian Tether Hypothesis stays o
 namespace TruthGate
 
 open Frohman.Tether
-open scoped InnerProductSpace RealInnerProductSpace Matrix ContDiff
+open scoped InnerProductSpace RealInnerProductSpace Matrix
 
 -- TRUTH-GATE LOCK BEGIN
 /-! ### Paper-side notation, transcribed from the paper's own definitions -/
@@ -413,8 +413,8 @@ def paperIsReal (a : FieldJacobi.Fld) : Prop :=
 `[0,T) × ℝ³`, `1`-periodic in each coordinate, and the equations hold for every `t ∈ [0,T)`, `x`. -/
 def paperClassical (ν : ℝ) (F : ℝ → Torus.R3 → Torus.R3) (u : ℝ → Torus.R3 → Torus.R3)
     (p : ℝ → Torus.R3 → ℝ) (T : ℝ) : Prop :=
-  ContDiffOn ℝ ∞ (fun q : ℝ × Torus.R3 => u q.1 q.2) (Set.Ico 0 T ×ˢ Set.univ) ∧
-  ContDiffOn ℝ ∞ (fun q : ℝ × Torus.R3 => p q.1 q.2) (Set.Ico 0 T ×ˢ Set.univ) ∧
+  ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun q : ℝ × Torus.R3 => u q.1 q.2) (Set.Ico 0 T ×ˢ Set.univ) ∧
+  ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) (fun q : ℝ × Torus.R3 => p q.1 q.2) (Set.Ico 0 T ×ˢ Set.univ) ∧
   ∀ t ∈ Set.Ico 0 T,
     (∀ (x : Torus.R3) (i : Fin 3), u t (x + EuclideanSpace.single i 1) = u t x) ∧
     (∀ (x : Torus.R3) (i : Fin 3), p t (x + EuclideanSpace.single i 1) = p t x) ∧
@@ -1232,8 +1232,9 @@ theorem corr_logloss : formal_claim_logloss ↔ paper_claim_logloss := by
   · simp only [quarticTether, tether_eq_paperT]
   · constructor
     · intro h y y' St V Tt b Sinf Z0 Z C κ Cabs hκ hy hE hS hB hV hT hX
-      exact h { y := y, y' := y', St := St, V := V, tetherTerm := Tt, b := b, Sinf := Sinf,
-        Z0 := Z0, Z := Z } C κ Cabs hκ hy hE hS hB hV hT hX
+      exact h
+        { y := y, y' := y', St := St, V := V, tetherTerm := Tt, b := b, Sinf := Sinf,
+          Z0 := Z0, Z := Z } C κ Cabs hκ hy hE hS hB hV hT hX
     · intro h d C κ Cabs hκ hy hE hS hB hV hT hX
       exact h d.y d.y' d.St d.V d.tetherTerm d.b d.Sinf d.Z0 d.Z C κ Cabs hκ hy hE hS hB hV hT hX
   · simp only [logField, logThreshold]

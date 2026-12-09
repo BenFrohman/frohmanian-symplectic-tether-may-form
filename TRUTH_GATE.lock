@@ -78,7 +78,7 @@
     "Frohman.Tether.Riccati.riccati_blowup",
     "Frohman.Tether.Riccati.tethered_ceiling"
   ],
-  "lock_region_sha256": "f2f244a11abc69d613a69f57da79fcaa246f06f04b69298d6a20ea8555ba559a",
+  "lock_region_sha256": "836d027bc219de158b54d1ea1caa5a63059c5aede905032b2813128887a27b74",
   "draft_dirs": [
     "TetherMayForm/Draft"
   ],
