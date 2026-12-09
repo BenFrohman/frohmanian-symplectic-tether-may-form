@@ -36,6 +36,8 @@ Ties the abstract record `NSTetherSolution` to an actual velocity field.
 
 namespace Frohman.Tether.Torus
 
+open scoped ContDiff
+
 /-- Euclidean 3-space. -/
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
 
@@ -87,8 +89,8 @@ abbrev TetherField := (ℝ → R3 → R3) → ℝ → R3 → R3
 /-- Classical (smooth, periodic, divergence-free) solution on `[0,T) × 𝕋³` with forcing `F`. -/
 def ClassicalSolutionOn (ν : ℝ) (F : ℝ → R3 → R3) (u : ℝ → R3 → R3) (p : ℝ → R3 → ℝ)
     (T : ℝ) : Prop :=
-  ContDiffOn ℝ ⊤ (fun q : ℝ × R3 => u q.1 q.2) (Set.Ico 0 T ×ˢ Set.univ) ∧
-  ContDiffOn ℝ ⊤ (fun q : ℝ × R3 => p q.1 q.2) (Set.Ico 0 T ×ˢ Set.univ) ∧
+  ContDiffOn ℝ ∞ (fun q : ℝ × R3 => u q.1 q.2) (Set.Ico 0 T ×ˢ Set.univ) ∧
+  ContDiffOn ℝ ∞ (fun q : ℝ × R3 => p q.1 q.2) (Set.Ico 0 T ×ˢ Set.univ) ∧
   ∀ t ∈ Set.Ico 0 T, IsPeriodic (u t) ∧ IsPeriodic (p t) ∧
     (∀ x, divergence (u t) x = 0) ∧ (∀ x, IsNSEquation ν F u p t x)
 
