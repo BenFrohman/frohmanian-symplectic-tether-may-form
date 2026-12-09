@@ -17,31 +17,40 @@ set_option linter.unusedSimpArgs false
 
 namespace Frohman.Tether.CurlNS
 open Frohman.Tether.Torus Frohman.Tether.VorticityTether Set
+open scoped ContDiff
 
-abbrev Sm (v : R3 → R3) : Prop := ContDiff ℝ ⊤ v
+/-- `C^∞` (exponent `∞`) is enough for the symmetry of second derivatives over `ℝ`. -/
+theorem minSmoothness_two_le_infty : minSmoothness ℝ 2 ≤ (∞ : WithTop ℕ∞) := by
+  rw [minSmoothness_of_isRCLikeNormedField]
+  have h : ((2 : ℕ∞) : WithTop ℕ∞) ≤ ((⊤ : ℕ∞) : WithTop ℕ∞) := WithTop.coe_le_coe.2 le_top
+  first
+  | exact h
+  | exact_mod_cast h
+
+abbrev Sm (v : R3 → R3) : Prop := ContDiff ℝ ∞ v
 
 theorem vec3_apply (a b c : ℝ) : vec3 a b c 0 = a ∧ vec3 a b c 1 = b ∧ vec3 a b c 2 = c := by
   simp [vec3]
 
 theorem sm_pd {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {v : R3 → F}
-    (hv : ContDiff ℝ ⊤ v) (i : Fin 3) : ContDiff ℝ ⊤ (pd i v) := by
-  have : ContDiff ℝ ⊤ (fderiv ℝ v) := hv.fderiv_right (by simp)
+    (hv : ContDiff ℝ ∞ v) (i : Fin 3) : ContDiff ℝ ∞ (pd i v) := by
+  have : ContDiff ℝ ∞ (fderiv ℝ v) := hv.fderiv_right (by exact_mod_cast le_top)
   exact this.clm_apply contDiff_const
 
 theorem pd_comm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {v : R3 → F}
-    (hv : ContDiff ℝ ⊤ v) (i j : Fin 3) : pd i (pd j v) = pd j (pd i v) := by
+    (hv : ContDiff ℝ ∞ v) (i j : Fin 3) : pd i (pd j v) = pd j (pd i v) := by
   funext x
-  have hs := ContDiffAt.isSymmSndFDerivAt_of_omega (hv.contDiffAt (x := x))
+  have hs := (hv.contDiffAt (x := x)).isSymmSndFDerivAt minSmoothness_two_le_infty
   have hd : ∀ k, pd k (pd j v) x = fderiv ℝ (fderiv ℝ v) x (e k) (e j) := by
     intro k
     unfold pd
-    rw [fderiv_clm_apply ((hv.fderiv_right (m := ⊤) (by simp)).differentiable (by simp) x)
+    rw [fderiv_clm_apply ((hv.fderiv_right (m := ∞) (by exact_mod_cast le_top)).differentiable (by simp) x)
       (differentiableAt_const _)]
     simp
   have hd' : ∀ k, pd k (pd i v) x = fderiv ℝ (fderiv ℝ v) x (e k) (e i) := by
     intro k
     unfold pd
-    rw [fderiv_clm_apply ((hv.fderiv_right (m := ⊤) (by simp)).differentiable (by simp) x)
+    rw [fderiv_clm_apply ((hv.fderiv_right (m := ∞) (by exact_mod_cast le_top)).differentiable (by simp) x)
       (differentiableAt_const _)]
     simp
   rw [hd, hd', hs]
@@ -79,10 +88,10 @@ theorem pd_mul {f g : R3 → ℝ} (hf : Differentiable ℝ f) (hg : Differentiab
 end Lin
 
 theorem dif {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {v : R3 → F}
-    (hv : ContDiff ℝ ⊤ v) : Differentiable ℝ v := hv.differentiable (by simp)
+    (hv : ContDiff ℝ ∞ v) : Differentiable ℝ v := hv.differentiable (by simp)
 
-theorem sm_comp {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) (j : Fin 3) :
-    ContDiff ℝ ⊤ (comp j v) :=
+theorem sm_comp {v : R3 → R3} (hv : ContDiff ℝ ∞ v) (j : Fin 3) :
+    ContDiff ℝ ∞ (comp j v) :=
   (EuclideanSpace.proj j : R3 →L[ℝ] ℝ).contDiff.comp hv
 
 /-- `∂ᵢ` commutes with taking a component (as functions). -/
@@ -93,12 +102,12 @@ theorem comp_grad (q : R3 → ℝ) (j : Fin 3) : comp j (grad q) = pd j q := by
   funext y; fin_cases j <;> simp [comp, grad, vec3]
 
 /-- `curl ∇q = 0`. -/
-theorem curl_grad {q : R3 → ℝ} (hq : ContDiff ℝ ⊤ q) : curl (grad q) = 0 := by
+theorem curl_grad {q : R3 → ℝ} (hq : ContDiff ℝ ∞ q) : curl (grad q) = 0 := by
   funext x
   simp only [curl, comp_grad, pd_comm hq 1 2, pd_comm hq 2 0, pd_comm hq 0 1, sub_self]
   simp [vec3]
 
-theorem comp_laplacian {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) (j : Fin 3) :
+theorem comp_laplacian {v : R3 → R3} (hv : ContDiff ℝ ∞ v) (j : Fin 3) :
     comp j (laplacian v) = fun y => ∑ i, pd i (pd i (comp j v)) y := by
   funext y
   simp only [comp, laplacian]
@@ -119,36 +128,36 @@ theorem comp_curl (w : R3 → R3) :
     comp 2 (curl w) = (fun y => pd 0 (comp 1 w) y - pd 1 (comp 0 w) y) := by
   refine ⟨?_, ?_, ?_⟩ <;> funext y <;> simp [comp, curl, vec3]
 
-theorem sm_curl {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) : ContDiff ℝ ⊤ (curl v) := by
+theorem sm_curl {v : R3 → R3} (hv : ContDiff ℝ ∞ v) : ContDiff ℝ ∞ (curl v) := by
   rw [contDiff_euclidean]
   intro j
   have h := comp_curl v
-  have hs : ∀ a b, ContDiff ℝ ⊤ (pd a (comp b v)) := fun a b => sm_pd (sm_comp hv b) a
+  have hs : ∀ a b, ContDiff ℝ ∞ (pd a (comp b v)) := fun a b => sm_pd (sm_comp hv b) a
   fin_cases j
   · exact (show (fun x => curl v x 0) = comp 0 (curl v) from rfl) ▸ h.1 ▸ (hs 1 2).sub (hs 2 1)
   · exact (show (fun x => curl v x 1) = comp 1 (curl v) from rfl) ▸ h.2.1 ▸ (hs 2 0).sub (hs 0 2)
   · exact (show (fun x => curl v x 2) = comp 2 (curl v) from rfl) ▸ h.2.2 ▸ (hs 0 1).sub (hs 1 0)
 
-theorem pd3 {f : R3 → ℝ} (hf : ContDiff ℝ ⊤ f) (a i : Fin 3) :
+theorem pd3 {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) (a i : Fin 3) :
     pd a (pd i (pd i f)) = pd i (pd i (pd a f)) := by
   rw [pd_comm (sm_pd hf i) a i, pd_comm hf a i]
 
-theorem lap_scalar_sub {f g : R3 → ℝ} (hf : ContDiff ℝ ⊤ f) (hg : ContDiff ℝ ⊤ g) (x : R3) :
+theorem lap_scalar_sub {f g : R3 → ℝ} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (x : R3) :
     ∑ i, pd i (pd i (fun y => f y - g y)) x = ∑ i, pd i (pd i f) x - ∑ i, pd i (pd i g) x := by
   rw [← Finset.sum_sub_distrib]
   congr 1; funext i
   rw [pd_sub (dif hf) (dif hg), pd_sub (dif (sm_pd hf i)) (dif (sm_pd hg i))]
 
-theorem pd_lap {f : R3 → ℝ} (hf : ContDiff ℝ ⊤ f) (a : Fin 3) (x : R3) :
+theorem pd_lap {f : R3 → ℝ} (hf : ContDiff ℝ ∞ f) (a : Fin 3) (x : R3) :
     pd a (fun y => ∑ i, pd i (pd i f) y) x = ∑ i, pd i (pd i (pd a f)) x := by
   rw [pd_sum (fun i => dif (sm_pd (sm_pd hf i) i))]
   exact Finset.sum_congr rfl fun i _ => by rw [pd3 hf]
 
 /-- `curl Δv = Δ curl v` (smooth `v`). -/
-theorem curl_laplacian {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) :
+theorem curl_laplacian {v : R3 → R3} (hv : ContDiff ℝ ∞ v) :
     curl (laplacian v) = laplacian (curl v) := by
   have hc := sm_curl hv
-  have hs : ∀ b, ContDiff ℝ ⊤ (comp b v) := fun b => sm_comp hv b
+  have hs : ∀ b, ContDiff ℝ ∞ (comp b v) := fun b => sm_comp hv b
   funext x
   ext j
   have L : ∀ k, laplacian (curl v) x k = ∑ i, pd i (pd i (comp k (curl v))) x := fun k => by
@@ -167,7 +176,7 @@ theorem curl_laplacian {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) :
     rw [a2, L 2, c2, comp_laplacian hv, comp_laplacian hv, pd_lap (hs 1), pd_lap (hs 0),
       lap_scalar_sub (sm_pd (hs 1) 0) (sm_pd (hs 0) 1)]
 
-theorem comp_adv {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) (j : Fin 3) :
+theorem comp_adv {v : R3 → R3} (hv : ContDiff ℝ ∞ v) (j : Fin 3) :
     comp j (advection v) = fun y => ∑ i, comp i v y * pd i (comp j v) y := by
   funext y
   simp only [comp, advection]
@@ -175,19 +184,19 @@ theorem comp_adv {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) (j : Fin 3) :
   congr 1; funext i
   rw [pd_comp (dif hv)]
 
-theorem pd_comp_adv {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) (k j : Fin 3) (x : R3) :
+theorem pd_comp_adv {v : R3 → R3} (hv : ContDiff ℝ ∞ v) (k j : Fin 3) (x : R3) :
     pd k (comp j (advection v)) x = ∑ i, (comp i v x * pd k (pd i (comp j v)) x +
       pd k (comp i v) x * pd i (comp j v) x) := by
-  have hs : ∀ b, ContDiff ℝ ⊤ (comp b v) := fun b => sm_comp hv b
+  have hs : ∀ b, ContDiff ℝ ∞ (comp b v) := fun b => sm_comp hv b
   rw [comp_adv hv, pd_sum (fun i => (dif ((hs i).mul (sm_pd (hs j) i))))]
   exact Finset.sum_congr rfl fun i _ => by rw [pd_mul (dif (hs i)) (dif (sm_pd (hs j) i))]
 
 /-- **Vector identity.** For smooth divergence-free `v`,
 `curl((v·∇)v) = (v·∇)ω − (ω·∇)v` with `ω = curl v`. -/
-theorem curl_advection {v : R3 → R3} (hv : ContDiff ℝ ⊤ v) (hdiv : ∀ x, divergence v x = 0)
+theorem curl_advection {v : R3 → R3} (hv : ContDiff ℝ ∞ v) (hdiv : ∀ x, divergence v x = 0)
     (x : R3) :
     curl (advection v) x = vortAdvect v (curl v) x - vortStretch (curl v) v x := by
-  have hs : ∀ b, ContDiff ℝ ⊤ (comp b v) := fun b => sm_comp hv b
+  have hs : ∀ b, ContDiff ℝ ∞ (comp b v) := fun b => sm_comp hv b
   have hd := hdiv x
   simp only [divergence, Fin.sum_univ_three] at hd
   obtain ⟨c0, c1, c2⟩ := comp_curl v
@@ -251,16 +260,16 @@ theorem hasDerivAt_slice {g : ℝ × R3 → ℝ} {s : ℝ} {y : R3} (hg : Differ
     (hasDerivAt_id s).prodMk (hasDerivAt_const s y)
   exact hg.hasFDerivAt.comp_hasDerivAt s h
 
-/-- **Schwarz for `∂ₜ ∂ᵢ`.** If `f` is analytic near `{t} × ℝ³` then
+/-- **Schwarz for `∂ₜ ∂ᵢ`.** If `f` is `C^∞` near `{t} × ℝ³` then
 `∂ₜ(∂ᵢ f)(t,x) = ∂ᵢ(∂ₜ f)(t,x)`. -/
 theorem hasDerivAt_pd_time {a b t : ℝ} (ht : t ∈ Ioo a b)
-    (hf : ∀ s ∈ Ioo a b, ∀ y, ContDiffAt ℝ ⊤ f (s, y)) (i : Fin 3) (x : R3) :
+    (hf : ∀ s ∈ Ioo a b, ∀ y, ContDiffAt ℝ ∞ f (s, y)) (i : Fin 3) (x : R3) :
     HasDerivAt (fun s => pd i (fun y => f (s, y)) x)
       (pd i (fun y => deriv (fun s => f (s, y)) t) x) t := by
   have hd : ∀ s ∈ Ioo a b, ∀ y, DifferentiableAt ℝ f (s, y) :=
     fun s hs y => (hf s hs y).differentiableAt (by simp)
   have hG : DifferentiableAt ℝ (fderiv ℝ f) (t, x) :=
-    ((hf t ht x).fderiv_right (m := ⊤) (by simp)).differentiableAt (by simp)
+    ((hf t ht x).fderiv_right (m := ∞) (by exact_mod_cast le_top)).differentiableAt (by simp)
   -- LHS as `s ↦ fderiv f (s,x) (0,eᵢ)`
   have hev : (fun s => fderiv ℝ f (s, x) (0, e i)) =ᶠ[nhds t]
       (fun s => pd i (fun y => f (s, y)) x) := by
@@ -282,7 +291,7 @@ theorem hasDerivAt_pd_time {a b t : ℝ} (ht : t ∈ Ioo a b)
     hG.clm_apply (differentiableAt_const _)
   rw [fderiv_slice (g := fun q => fderiv ℝ f q (1, 0)) hG',
     fderiv_clm_apply hG (differentiableAt_const _)]
-  have hs := ContDiffAt.isSymmSndFDerivAt_of_omega (hf t ht x)
+  have hs := (hf t ht x).isSymmSndFDerivAt minSmoothness_two_le_infty
   simp [hs (1, 0) (0, e i)]
 
 end Time
@@ -337,19 +346,19 @@ theorem curlOfForcedNS (ν : ℝ) : CurlOfForcedNS ν := by
   have hnb : ∀ s ∈ Ioo 0 T, ∀ y : R3, Ico 0 T ×ˢ (univ : Set R3) ∈ nhds (s, y) := fun s hs y =>
     Filter.mem_of_superset (prod_mem_nhds (Ioo_mem_nhds hs.1 hs.2) Filter.univ_mem)
       (prod_mono Ioo_subset_Ico_self le_rfl)
-  have hUat : ∀ s ∈ Ioo 0 T, ∀ y, ContDiffAt ℝ ⊤ U (s, y) := fun s hs y =>
+  have hUat : ∀ s ∈ Ioo 0 T, ∀ y, ContDiffAt ℝ ∞ U (s, y) := fun s hs y =>
     hu.contDiffAt (hnb s hs y)
-  have hPat : ∀ s ∈ Ioo 0 T, ∀ y, ContDiffAt ℝ ⊤ (fun q : ℝ × R3 => p q.1 q.2) (s, y) :=
+  have hPat : ∀ s ∈ Ioo 0 T, ∀ y, ContDiffAt ℝ ∞ (fun q : ℝ × R3 => p q.1 q.2) (s, y) :=
     fun s hs y => hp.contDiffAt (hnb s hs y)
-  have hsl : ∀ y : R3, ContDiffAt ℝ ⊤ (fun z : R3 => ((t, z) : ℝ × R3)) y := fun y =>
+  have hsl : ∀ y : R3, ContDiffAt ℝ ∞ (fun z : R3 => ((t, z) : ℝ × R3)) y := fun y =>
     contDiffAt_const.prodMk contDiffAt_id
-  have hut : ContDiff ℝ ⊤ (u t) :=
+  have hut : ContDiff ℝ ∞ (u t) :=
     contDiff_iff_contDiffAt.2 fun y => (hUat t ht y).comp y (hsl y)
-  have hpt : ContDiff ℝ ⊤ (p t) :=
+  have hpt : ContDiff ℝ ∞ (p t) :=
     contDiff_iff_contDiffAt.2 fun y => (hPat t ht y).comp y (hsl y)
   -- scalar components
   set fj : Fin 3 → ℝ × R3 → ℝ := fun j q => U q j with hfj
-  have hfjat : ∀ j, ∀ s ∈ Ioo 0 T, ∀ y, ContDiffAt ℝ ⊤ (fj j) (s, y) := fun j s hs y =>
+  have hfjat : ∀ j, ∀ s ∈ Ioo 0 T, ∀ y, ContDiffAt ℝ ∞ (fj j) (s, y) := fun j s hs y =>
     (EuclideanSpace.proj j : R3 →L[ℝ] ℝ).contDiff.contDiffAt.comp _ (hUat s hs y)
   set D : R3 → R3 := fun y => deriv (fun s => u s y) t with hD
   have hDj : ∀ j, comp j D = fun y => deriv (fun s => fj j (s, y)) t := fun j => by
@@ -365,7 +374,7 @@ theorem curlOfForcedNS (ν : ℝ) : CurlOfForcedNS ν := by
       by funext y; exact (hasDerivAt_slice ((hfjat j t ht y).differentiableAt (by simp))).deriv
     rw [he]
     intro y
-    have hG := (((hfjat j t ht y).fderiv_right (m := ⊤) (by simp)).differentiableAt
+    have hG := (((hfjat j t ht y).fderiv_right (m := ∞) (by exact_mod_cast le_top)).differentiableAt
       (by simp)).clm_apply (differentiableAt_const ((1, 0) : ℝ × R3))
     have hsd : DifferentiableAt ℝ (fun z : R3 => ((t, z) : ℝ × R3)) y :=
       (differentiableAt_const t).prodMk differentiableAt_id
@@ -385,7 +394,7 @@ theorem curlOfForcedNS (ν : ℝ) : CurlOfForcedNS ν := by
       have h := hns y
       unfold IsNSEquation at h
       rw [h]; simp [hD]
-  have hs : ∀ b, ContDiff ℝ ⊤ (comp b (u t)) := fun b => sm_comp hut b
+  have hs : ∀ b, ContDiff ℝ ∞ (comp b (u t)) := fun b => sm_comp hut b
   have hAdv : ∀ j, Differentiable ℝ (comp j (advection (u t))) := fun j => by
     rw [comp_adv hut]
     exact Differentiable.fun_sum fun i _ => (dif (hs i)).mul (dif (sm_pd (hs j) i))
