@@ -1,0 +1,21 @@
+{
+  "locks": {
+    "main lock": {
+      "paper_vocabulary": [
+        {"name": "R3", "why": "The paper's ℝ³ (EuclideanSpace ℝ (Fin 3)); abbreviation only."},
+        {"name": "pd", "why": "The paper's ∂ᵢ: Fréchet derivative applied to the i-th basis vector (Torus.lean)."},
+        {"name": "curl", "why": "The paper's curl, componentwise from ∂ᵢ (Torus.lean)."},
+        {"name": "divergence", "why": "The paper's div = Σᵢ ∂ᵢ uᵢ (Torus.lean)."},
+        {"name": "laplacian", "why": "The paper's Δ = Σᵢ ∂ᵢ∂ᵢ (Torus.lean)."},
+        {"name": "advection", "why": "The paper's (u·∇)u = Σᵢ uᵢ ∂ᵢ u (Torus.lean)."},
+        {"name": "grad", "why": "The paper's ∇p = (∂₀p, ∂₁p, ∂₂p) (Torus.lean)."},
+        {"name": "toE", "why": "The identification of a coordinate vector Fin 3 → ℝ with a point of ℝ³ (BiotSavart.lean)."},
+        {"name": "th", "why": "The paper's K·x as a continuous linear functional of x (BiotSavart.lean)."},
+        {"name": "DFMode", "why": "One entry of the paper's finite list of real modes: K, a, b with |K|²≠0 and K·a = K·b = 0 (BiotSavart.lean)."},
+        {"name": "Fld", "why": "The paper's trigonometric-polynomial fields: finite Fourier sums (Fin 3 → ℤ) →₀ (Fin 3 → ℂ) (FieldJacobi.lean)."},
+        {"name": "br", "why": "The paper's Lie bracket [a,b] = (a·∇)b − (b·∇)a, given mode by mode in Section sec:fieldjacobi (FieldJacobi.lean)."},
+        {"name": "pr", "why": "The paper's L² pairing ⟨a,b⟩ = Σ_p â_p · b̂_{−p} (FieldJacobi.lean)."}
+      ]
+    }
+  }
+}
