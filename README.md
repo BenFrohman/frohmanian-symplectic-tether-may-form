@@ -4,6 +4,17 @@
 
 [![Lean build and axiom audit](https://github.com/BenFrohman/frohmanian-symplectic-tether-may-form/actions/workflows/lean.yml/badge.svg?branch=fresh-public)](https://github.com/BenFrohman/frohmanian-symplectic-tether-may-form/actions/workflows/lean.yml)
 
+## Current official CI kernel certificate
+
+[certificates/kernel-certificate-run48294313607-47b7d9cd/](certificates/kernel-certificate-run48294313607-47b7d9cd/) holds the unmodified CI artifact from [run 48294313607](https://github.com/BenFrohman/frohmanian-symplectic-tether-may-form/actions/runs/48294313607) on commit `47b7d9cd` (fresh-public), whose Lean sources match this branch. Quoted from its files:
+- `lean-toolchain: leanprover/lean4:v4.30.0-rc1`
+- `Build completed successfully (2683 jobs).`
+- `RESULT: 0 hits`
+- `AUDIT PASS: 387 theorems in 23 modules depend only on propext, Classical.choice, Quot.sound (or on no axioms)`
+- `RESULT: 24 of 24 modules replayed through the kernel, 0 failures`
+
+The earlier certificate files in `certificates/` (run 43937821907) are kept unchanged as history.
+
 ## Kernel certificate
 
 [certificates/CERTIFICATE.md](certificates/CERTIFICATE.md): commit `13f7d28`, `leanprover/lean4:v4.30.0-rc1`. `lake build` passes; the sorry/axiom scan finds 0 hits; **382 theorems depend only on `propext`, `Classical.choice`, `Quot.sound`**; 24 of 24 modules replayed through the kernel, 0 failures ([CI run](https://github.com/BenFrohman/frohmanian-symplectic-tether-may-form/actions/runs/43937821907)).
@@ -118,3 +129,10 @@ What is proved vs. conditional: Proved results and their hypotheses are listed i
 ## Verification certificate
 
 See [CERTIFICATE.md](CERTIFICATE.md) and the paper in `paper/companion.pdf`.
+
+## Zenodo records: current versions
+
+Zenodo records cited above or linking to this repository, with their concept DOI and the current version on Zenodo. Version DOIs cited elsewhere in this README for a specific earlier version are left as they were.
+
+- Geometric certificates for the Frohmanian tether: Lie–Poisson structure, the metriplectic tethered sum, C2 degeneracy, and open items under C1–C3: concept DOI (all versions) [10.5281/zenodo.23965575](https://doi.org/10.5281/zenodo.23965575); current version 1.0.1 (2026-12-03) [10.5281/zenodo.24810576](https://doi.org/10.5281/zenodo.24810576).
+- The tethered bracket is metriplectic, not Poisson: {F,F}_tethered = T(F,F) ≠ 0: concept DOI (all versions) [10.5281/zenodo.23965511](https://doi.org/10.5281/zenodo.23965511); current version (2026-11-04) [10.5281/zenodo.23965512](https://doi.org/10.5281/zenodo.23965512).

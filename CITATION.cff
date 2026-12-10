@@ -1,14 +1,26 @@
 cff-version: 1.2.0
 message: If you use this work, please cite it using the metadata below.
-title: 'The Frohmanian Symplectic Tether T: Written Proofs Companion to the Lean 4
-  Formalization'
+title: 'The Frohmanian Symplectic Tether T: Written Proofs Companion to the Lean 4 Formalization'
 authors:
-- family-names: Frohman
-  given-names: Benjamin Stanley
-  alias: "B.S. Frohman"
-  email: frohmanbenjamin@gmail.com
-  orcid: https://orcid.org/0009-0006-7068-3718
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    alias: "B.S. Frohman"
+    email: frohmanbenjamin@gmail.com
+    orcid: https://orcid.org/0009-0006-7068-3718
 license: Apache-2.0
 repository-code: https://github.com/BenFrohman/frohmanian-symplectic-tether
 version: v1.1.0
 date-released: '2026-11-04'
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.23965575
+    description: 'Zenodo concept DOI (all versions): Geometric certificates for the Frohmanian tether: Lie–Poisson structure, the metriplectic tethered sum, C2 degeneracy, and open items under C1–C3'
+  - type: doi
+    value: 10.5281/zenodo.24810576
+    description: 'Zenodo current version 1.0.1 (2026-12-03): Geometric certificates for the Frohmanian tether: Lie–Poisson structure, the metriplectic tethered sum, C2 degeneracy, and open items under C1–C3'
+  - type: doi
+    value: 10.5281/zenodo.23965511
+    description: 'Zenodo concept DOI (all versions): The tethered bracket is metriplectic, not Poisson: {F,F}_tethered = T(F,F) ≠ 0'
+  - type: doi
+    value: 10.5281/zenodo.23965512
+    description: 'Zenodo current version (2026-11-04): The tethered bracket is metriplectic, not Poisson: {F,F}_tethered = T(F,F) ≠ 0'
