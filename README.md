@@ -1,5 +1,7 @@
 # tether-may-form: the Frohmanian Symplectic Tether 𝔗_F and a cubically damped Navier–Stokes model
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23965512.svg)](https://doi.org/10.5281/zenodo.23965512)
+
 [![Lean certificate](https://github.com/BenFrohman/frohmanian-symplectic-tether-may-form/actions/workflows/certify.yml/badge.svg)](https://github.com/BenFrohman/frohmanian-symplectic-tether-may-form/actions/workflows/certify.yml)
 
 [![Lean build and axiom audit](https://github.com/BenFrohman/frohmanian-symplectic-tether-may-form/actions/workflows/lean.yml/badge.svg?branch=fresh-public)](https://github.com/BenFrohman/frohmanian-symplectic-tether-may-form/actions/workflows/lean.yml)
@@ -136,3 +138,7 @@ Zenodo records cited above or linking to this repository, with their concept DOI
 
 - Geometric certificates for the Frohmanian tether: Lie–Poisson structure, the metriplectic tethered sum, C2 degeneracy, and open items under C1–C3: concept DOI (all versions) [10.5281/zenodo.23965575](https://doi.org/10.5281/zenodo.23965575); current version 1.0.1 (2026-12-03) [10.5281/zenodo.24810576](https://doi.org/10.5281/zenodo.24810576).
 - The tethered bracket is metriplectic, not Poisson: {F,F}_tethered = T(F,F) ≠ 0: concept DOI (all versions) [10.5281/zenodo.23965511](https://doi.org/10.5281/zenodo.23965511); current version (2026-11-04) [10.5281/zenodo.23965512](https://doi.org/10.5281/zenodo.23965512).
+
+## Citation
+
+Please cite [CITATION.cff](CITATION.cff) and the published Zenodo record: [10.5281/zenodo.23965512](https://doi.org/10.5281/zenodo.23965512).
